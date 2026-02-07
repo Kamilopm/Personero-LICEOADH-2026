@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#f0f0f0" rx="20"/>
+  <circle cx="100" cy="80" r="40" fill="#1a5f2a"/>
+  <path d="M60 140 Q100 100 140 140 L140 170 L60 170 Z" fill="#1a5f2a"/>
+  <rect x="85" y="150" width="30" height="20" fill="#f0f0f0"/>
+  <text x="100" y="185" font-family="Arial, sans-serif" font-size="10" fill="#666" text-anchor="middle">ESCUELA</text>
+</svg>

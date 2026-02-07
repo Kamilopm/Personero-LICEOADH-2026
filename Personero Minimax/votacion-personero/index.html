@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Votación - Elección de Personero</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1a5f2a">
+    <link rel="icon" type="image/svg+xml" sizes="192x192" href="images/icon-192.svg">
+</head>
+<body>
+    <!-- Pantalla de Bienvenida -->
+    <div id="welcome-screen" class="screen active">
+        <div class="welcome-container">
+            <div class="school-logo">
+                <img src="images/school-placeholder.svg" alt="Logo del Colegio" id="school-logo-img">
+            </div>
+            <h1>Sistema de Votación</h1>
+            <h2>Elección de Personero Estudiantil</h2>
+            <p class="welcome-message">Bienvenido al sistema de votación electrónica</p>
+            
+            <div class="menu-buttons">
+                <button class="btn btn-primary" onclick="showScreen('login-admin')">
+                    <span class="btn-icon">⚙️</span>
+                    Acceso Administrador
+                </button>
+                <button class="btn btn-voting" onclick="showScreen('login-student')">
+                    <span class="btn-icon">🗳️</span>
+                    Emitir Voto
+                </button>
+                <button class="btn btn-secondary" onclick="showScreen('view-results')">
+                    <span class="btn-icon">📊</span>
+                    Ver Resultados
+                </button>
+            </div>
+            
+            <p class="footer-text">© 2026 Sistema de Votación Escolar</p>
+        </div>
+    </div>
+
+    <!-- Pantalla de Login Administrador -->
+    <div id="login-admin" class="screen">
+        <div class="login-container">
+            <button class="back-btn" onclick="showScreen('welcome-screen')">← Volver</button>
+            <h2>Acceso Administrador</h2>
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-code">Código de Administrador</label>
+                    <input type="password" id="admin-code" placeholder="Ingrese el código" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Ingresar</button>
+            </form>
+            <p class="hint">Código por defecto: ADMIN2026</p>
+        </div>
+    </div>
+
+    <!-- Pantalla de Login Estudiante -->
+    <div id="login-student" class="screen">
+        <div class="login-container">
+            <button class="back-btn" onclick="showScreen('welcome-screen')">← Volver</button>
+            <h2>Identificación del Estudiante</h2>
+            <form id="student-login-form">
+                <div class="form-group">
+                    <label for="student-code">Código de Votación</label>
+                    <input type="text" id="student-code" placeholder="Ingrese su código" required 
+                           autocomplete="off" maxlength="12">
+                </div>
+                <button type="submit" class="btn btn-voting btn-full">Continuar</button>
+            </form>
+            <p class="hint">Ingrese el código que aparece en su credencial</p>
+        </div>
+    </div>
+
+    <!-- Panel de Administración -->
+    <div id="admin-panel" class="screen">
+        <header class="admin-header">
+            <div class="header-left">
+                <h1>Panel de Administración</h1>
+            </div>
+            <div class="header-right">
+                <span id="admin-status" class="status-badge">Conectado</span>
+                <button class="btn btn-secondary btn-small" onclick="logoutAdmin()">Cerrar Sesión</button>
+            </div>
+        </header>
+        
+        <nav class="admin-nav">
+            <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="nav-btn" data-tab="candidates">👥 Candidatos</button>
+            <button class="nav-btn" data-tab="students">🎫 Códigos</button>
+            <button class="nav-btn" data-tab="reports">📈 Reportes</button>
+            <button class="nav-btn" data-tab="settings">⚙️ Configuración</button>
+        </nav>
+        
+        <main class="admin-content">
+            <!-- Tab Dashboard -->
+            <section id="tab-dashboard" class="tab-content active">
+                <h2>Panel de Control</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-students">0</span>
+                            <span class="stat-label">Total Estudiantes</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🗳️</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-votes">0</span>
+                            <span class="stat-label">Votos Emitidos</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="participation-percent">0%</span>
+                            <span class="stat-label">Participación</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👨‍🎓</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="total-candidates">0</span>
+                            <span class="stat-label">Candidatos</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-charts">
+                    <div class="chart-container">
+                        <h3>Resultados Preliminares</h3>
+                        <div id="results-chart" class="chart"></div>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Participación por Curso</h3>
+                        <div id="participation-chart" class="chart"></div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <h3>Acciones Rápidas</h3>
+                    <div class="actions-grid">
+                        <button class="btn btn-primary" onclick="exportResults()">📥 Exportar Resultados</button>
+                        <button class="btn btn-secondary" onclick="generateAllIdCards()">🪪 Generar Carnés</button>
+                        <button class="btn btn-warning" onclick="resetVoting()">🔄 Reiniciar Votación</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Tab Candidatos -->
+            <section id="tab-candidates" class="tab-content">
+                <h2>Gestión de Candidatos</h2>
+                <button class="btn btn-primary" onclick="openCandidateModal()">+ Agregar Candidato</button>
+                
+                <div id="candidates-list" class="candidates-grid">
+                    <!-- Los candidatos se cargarán aquí dinámicamente -->
+                </div>
+            </section>
+            
+            <!-- Tab Códigos -->
+            <section id="tab-students" class="tab-content">
+                <h2>Gestión de Códigos de Votación</h2>
+                
+                <div class="student-tools">
+                    <div class="tool-section">
+                        <h3>Generar Códigos</h3>
+                        <form id="generate-codes-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="grade-select">Grado</label>
+                                    <select id="grade-select">
+                                        <option value="6">Sexto</option>
+                                        <option value="7">Séptimo</option>
+                                        <option value="8">Octavo</option>
+                                        <option value="9">Noveno</option>
+                                        <option value="10">Décimo</option>
+                                        <option value="11">Undécimo</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="course-select">Curso</label>
+                                    <select id="course-select">
+                                        <option value="1">01</option>
+                                        <option value="2">02</option>
+                                        <option value="3">03</option>
+                                        <option value="4">04</option>
+                                        <option value="5">05</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="num-students">Número de Estudiantes</label>
+                                    <input type="number" id="num-students" value="30" min="1" max="50">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Generar Códigos</button>
+                        </form>
+                    </div>
+                    
+                    <div class="tool-section">
+                        <h3>Generar Carnés PDF</h3>
+                        <form id="generate-cards-form">
+                            <div class="form-group">
+                                <label for="cards-grade">Grado para Carnés</label>
+                                <select id="cards-grade">
+                                    <option value="all">Todos los grados</option>
+                                    <option value="6">Sexto</option>
+                                    <option value="7">Séptimo</option>
+                                    <option value="8">Octavo</option>
+                                    <option value="9">Noveno</option>
+                                    <option value="10">Décimo</option>
+                                    <option value="11">Undécimo</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-secondary">Generar PDF con Carnés</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="codes-list">
+                    <h3>Códigos Generados</h3>
+                    <div class="codes-table-container">
+                        <table id="codes-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Grado</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="codes-tbody">
+                                <!-- Los códigos se cargarán aquí -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination">
+                        <button class="btn btn-small" onclick="prevPage()">← Anterior</button>
+                        <span id="page-info">Página 1 de 1</span>
+                        <button class="btn btn-small" onclick="nextPage()">Siguiente →</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Tab Reportes -->
+            <section id="tab-reports" class="tab-content">
+                <h2>Reportes y Estadísticas</h2>
+                
+                <div class="reports-options">
+                    <div class="report-card">
+                        <h3>📊 Resultados Finales</h3>
+                        <p>Reporte completo con gráficos y estadísticas de la votación</p>
+                        <button class="btn btn-primary" onclick="generateFinalReport()">Generar Reporte</button>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>📋 Acta de Votación</h3>
+                        <p>Documento oficial con el conteo final de votos</p>
+                        <button class="btn btn-secondary" onclick="generateVotingRecord()">Generar Acta</button>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>📥 Exportar Datos</h3>
+                        <p>Exportar todos los datos en formato Excel/CSV</p>
+                        <button class="btn btn-success" onclick="exportData()">Exportar Datos</button>
+                    </div>
+                    
+                    <div class="report-card">
+                        <h3>📈 Participación</h3>
+                        <p>Reporte detallado de participación por curso</div>
+                </div>
+                
+                <div id="report-preview" class="report-preview">
+                    <!-- El preview del reporte se mostrará aquí -->
+                </div>
+            </section>
+            
+            <!-- Tab Configuración -->
+            <section id="tab-settings" class="tab-content">
+                <h2>Configuración del Sistema</h2>
+                
+                <form id="settings-form" class="settings-form">
+                    <div class="setting-group">
+                        <h3>Información del Colegio</h3>
+                        <div class="form-group">
+                            <label for="school-name">Nombre del Colegio</label>
+                            <input type="text" id="school-name" placeholder="Nombre de la institución">
+                        </div>
+                        <div class="form-group">
+                            <label for="school-logo-upload">Logo del Colegio</label>
+                            <input type="file" id="school-logo-upload" accept="image/*">
+                            <div id="logo-preview" class="logo-preview"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3>Parámetros de Votación</h3>
+                        <div class="form-group">
+                            <label for="election-title">Título de la Elección</label>
+                            <input type="text" id="election-title" value="Elección de Personero Estudiantil">
+                        </div>
+                        <div class="form-group">
+                            <label for="election-year">Año de la Elección</label>
+                            <input type="number" id="election-year" value="2026">
+                        </div>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <h3>Seguridad</h3>
+                        <div class="form-group">
+                            <label for="admin-password">Código de Administrador</label>
+                            <input type="password" id="admin-password" placeholder="Código actual">
+                        </div>
+                        <div class="form-group">
+                            <label for="new-admin-password">Nuevo Código</label>
+                            <input type="password" id="new-admin-password" placeholder="Dejar en blanco para no cambiar">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full">Guardar Configuración</button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Pantalla de Votación -->
+    <div id="voting-screen" class="screen">
+        <div class="voting-header">
+            <div class="voting-progress">
+                <span id="step-indicator">Paso 1 de 3</span>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+            <div class="voting-title">
+                <h2>Elección de Personero</h2>
+            </div>
+        </div>
+        
+        <!-- Paso 1: Confirmación -->
+        <div id="voting-step-1" class="voting-step active">
+            <div class="step-content">
+                <div class="confirmation-icon">✅</div>
+                <h3>¡Código Válido!</h3>
+                <p>Tu credencial ha sido verificada correctamente.</p>
+                <p class="confidential-note">
+                    <span class="icon">🔒</span>
+                    Tu voto es completamente confidencial
+                </p>
+                <button class="btn btn-voting btn-large" onclick="nextVotingStep(2)">
+                    Continuar para Votar
+                </button>
+                <button class="btn btn-secondary" onclick="cancelVoting()">Cancelar</button>
+            </div>
+        </div>
+        
+        <!-- Paso 2: Selección de Candidato -->
+        <div id="voting-step-2" class="voting-step">
+            <div class="step-content">
+                <h3>Selecciona tu Candidato</h3>
+                <p class="instruction">Toca sobre la fotografía del candidato de tu preferencia</p>
+                
+                <div id="candidates-voting" class="candidates-voting-grid">
+                    <!-- Los candidatos se cargarán aquí -->
+                </div>
+                
+                <div class="voting-actions">
+                    <button class="btn btn-secondary" onclick="nextVotingStep(1)">Atrás</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Paso 3: Confirmación del Voto -->
+        <div id="voting-step-3" class="voting-step">
+            <div class="step-content">
+                <div class="confirm-vote-box">
+                    <h3>Confirma tu Voto</h3>
+                    <p>¿Estás seguro de tu elección?</p>
+                    
+                    <div id="selected-candidate-preview" class="selected-preview">
+                        <img id="selected-candidate-photo" src="" alt="Candidato seleccionado">
+                        <h4 id="selected-candidate-name"></h4>
+                    </div>
+                    
+                    <div class="confirm-buttons">
+                        <button class="btn btn-voting btn-large" onclick="confirmVote()">
+                            ✅ Confirmar Voto
+                        </button>
+                        <button class="btn btn-secondary" onclick="nextVotingStep(2)">
+                            Cambiar Voto
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Paso 4: Voto Registrado -->
+        <div id="voting-step-4" class="voting-step">
+            <div class="step-content">
+                <div class="success-animation">🎉</div>
+                <h3>¡Voto Registrado!</h3>
+                <p>Tu voto ha sido contabilizado exitosamente.</p>
+                <p class="thank-you">Gracias por participar en la democracia escolar.</p>
+                <button class="btn btn-primary" onclick="endVoting()">Finalizar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de Error -->
+    <div id="error-screen" class="screen">
+        <div class="error-container">
+            <div class="error-icon">⚠️</div>
+            <h2 id="error-title">Código Inválido</h2>
+            <p id="error-message">El código que ingresaste no existe o ya fue utilizado.</p>
+            <button class="btn btn-secondary" onclick="showScreen('welcome-screen')">Volver al Inicio</button>
+        </div>
+    </div>
+
+    <!-- Pantalla de Ver Resultados -->
+    <div id="view-results" class="screen">
+        <div class="results-container">
+            <button class="back-btn" onclick="showScreen('welcome-screen')">← Volver</button>
+            <h2>Resultados de la Votación</h2>
+            
+            <div class="results-summary">
+                <div class="summary-stat">
+                    <span class="value" id="public-total-votes">0</span>
+                    <span class="label">Votos Emitidos</span>
+                </div>
+                <div class="summary-stat">
+                    <span class="value" id="public-participation">0%</span>
+                    <span class="label">Participación</span>
+                </div>
+            </div>
+            
+            <div id="public-results-chart" class="public-chart">
+                <!-- Gráfico público de resultados -->
+            </div>
+            
+            <div id="public-candidates-results" class="public-candidates">
+                <!-- Resultados por candidato -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Candidato -->
+    <div id="candidate-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Agregar Candidato</h3>
+                <button class="close-btn" onclick="closeCandidateModal()">&times;</button>
+            </div>
+            <form id="candidate-form">
+                <input type="hidden" id="candidate-id">
+                
+                <div class="form-group">
+                    <label for="candidate-name">Nombre Completo</label>
+                    <input type="text" id="candidate-name" required placeholder="Nombres y Apellidos">
+                </div>
+                
+                <div class="form-group">
+                    <label for="candidate-grade">Grado</label>
+                    <select id="candidate-grade" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="6">Sexto</option>
+                        <option value="7">Séptimo</option>
+                        <option value="8">Octavo</option>
+                        <option value="9">Noveno</option>
+                        <option value="10">Décimo</option>
+                        <option value="11">Undécimo</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="candidate-photo">Fotografía</label>
+                    <div class="photo-upload">
+                        <div id="photo-preview" class="photo-preview">
+                            <span class="placeholder">📷</span>
+                            <span class="text">Click para subir foto</span>
+                        </div>
+                        <input type="file" id="candidate-photo" accept="image/*" hidden>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="candidate-number">Número de Tarjetón</label>
+                    <input type="number" id="candidate-number" min="1" placeholder="1">
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeCandidateModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Templates -->
+    <template id="candidate-card-template">
+        <div class="candidate-card" data-id="">
+            <div class="candidate-photo">
+                <img src="" alt="Foto del candidato">
+            </div>
+            <div class="candidate-info">
+                <h4 class="candidate-name"></h4>
+                <p class="candidate-grade"></p>
+                <span class="candidate-votes">0 votos</span>
+            </div>
+            <div class="candidate-actions">
+                <button class="btn btn-small btn-edit">✏️</button>
+                <button class="btn btn-small btn-delete">🗑️</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/crypto.js"></script>
+    <script src="js/pdf-generator.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/voting.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
